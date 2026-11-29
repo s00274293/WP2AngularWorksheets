@@ -1,5 +1,4 @@
 import { Component, inject, input, signal } from '@angular/core';
-
 import { Car } from '../../../models/car.model';
 import { CarService } from '../../../services/car.service';
 import { Observable } from 'rxjs';
@@ -10,6 +9,7 @@ import { switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthCustomService } from '../../../../../core/auth/auth-custom.service';
 
 
 @Component({
@@ -22,17 +22,16 @@ export class CarDetails {
 
   private carService = inject(CarService);
   private snackBar = inject(MatSnackBar);
+  private authService = inject(AuthCustomService);
+  isAuthenicated = this.authService.isAuthenticated;
+
   private readonly router = inject(Router);
   readonly deleting = signal(false);
   
   readonly deleteError = signal<string | null>(null);
-
-
-    readonly id = input.required<string>();
-
-    readonly car = signal<Car | null>(null);
-
-    readonly initial: LoadState<Car> = { status: 'loading' };
+  readonly id = input.required<string>();
+  readonly car = signal<Car | null>(null);
+  readonly initial: LoadState<Car> = { status: 'loading' };
 
   state = toSignal(
     toObservable(this.id).pipe(

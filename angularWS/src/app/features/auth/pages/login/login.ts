@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 import { LoginUserDto } from '../../../../core/models/user';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -16,11 +17,14 @@ import { LoginUserDto } from '../../../../core/models/user';
   styleUrl: './login.css'
 })
 
-export class Login {
+
+export class Login implements OnInit{
   private fb = inject(NonNullableFormBuilder);
   private authService = inject(AuthCustomService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
+  returnUrl: string = '';
+  private route = inject(ActivatedRoute);
 
   readonly submitting = signal(false);
 
@@ -40,9 +44,13 @@ export class Login {
       .login(userCredentials)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl('/'),
+        next: () => this.router.navigateByUrl(this.returnUrl),
         error: () => this.openErrorSnackBar('Incorrect email or password')
       });
+  }
+
+  ngOnInit(){
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
   }
 
   private openErrorSnackBar(message: string): void {

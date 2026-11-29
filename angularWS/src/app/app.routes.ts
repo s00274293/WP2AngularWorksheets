@@ -4,6 +4,7 @@ import { CarDetails } from './features/cars/pages/car-list/car-details/car-detai
 import { CarForm } from './features/cars/pages/car-list/car-form/car-form';
 import { Register } from './features/auth/pages/register/register';
 import { Login } from './features/auth/pages/login/login';
+import { authGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
   {
@@ -25,7 +26,7 @@ export const routes: Routes = [
   },
   {
     path: 'cars/:id/edit',
-    component: CarForm
+    component: CarForm, canActivate: [authGuard]
   },
   {
     path: 'register',
