@@ -6,13 +6,14 @@ import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CarService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/v1/cars'; // this should be read from an env variable we will leave it for now.
+  private readonly apiUrl = `${environment.apiUri}/cars`
 
   getCars(): Observable<Car[]> {
     return this.http.get<Car[]>(this.apiUrl).pipe();

@@ -9,6 +9,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 
 @Component({
@@ -20,6 +21,7 @@ import { Router } from '@angular/router';
 export class CarDetails {
 
   private carService = inject(CarService);
+  private snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
   readonly deleting = signal(false);
   
@@ -49,9 +51,11 @@ export class CarDetails {
   this.carService.deleteCar(car._id).subscribe({
     next: () => this.router.navigate(['/cars']),
     error: (err: Error) => {
-      this.deleteError.set(err.message);
-      this.deleting.set(false);
-    },
+  this.snackBar.open(err.message || 'Could not delete the car.', 'Dismiss', {
+    duration: 5000,
+  });
+  this.deleting.set(false);
+},
 
   });
 }
